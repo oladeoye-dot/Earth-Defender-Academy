@@ -1,8 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// There are 10 questions in the game.
 #define QUESTION_COUNT 10
 
+// This keeps a player's name and score together.
+// Each question has three answers and the number of the right one.
 typedef struct {
     char name[50];
     int score;
@@ -20,6 +23,7 @@ void saveScoresToFile(Player *players, int count);
 
 int main(void) {
     int numPlayers;
+    // The questions are in an array so the game can go through them in order.
     Question bank[QUESTION_COUNT] = {
         {"Which action helps clean the air?", {"Burning trash", "Planting trees", "Leaving a car running"}, 1},
         {"Should you turn off a light when you leave an empty room?", {"Yes", "No", "Only at night"}, 0},
@@ -40,6 +44,7 @@ int main(void) {
         return 1;
     }
 
+    // Make enough space for however many players entered their names.
     Player *players = malloc((size_t)numPlayers * sizeof(Player));
     if (players == NULL) {
         printf("Could not allocate memory for players.\n");
@@ -49,12 +54,14 @@ int main(void) {
     for (int i = 0; i < numPlayers; i++) {
         printf("Player %d, enter your name (one word): ", i + 1);
         if (scanf("%49s", players[i].name) != 1) {
-            free(players);
+            // Give the memory back when the game is finished.
+    free(players);
             return 1;
         }
         players[i].score = 0;
     }
 
+    // Everyone gets a turn for every question.
     for (int q = 0; q < QUESTION_COUNT; q++) {
         printf("\n--- ROUND %d ---\n", q + 1);
         for (int p = 0; p < numPlayers; p++) {
@@ -97,6 +104,7 @@ void showInstructions(void) {
     printf("Scores cannot go below zero. Highest score wins.\n\n");
 }
 
+// The pointer lets this function update the player's actual score.
 void playTurn(Player *player, Question question) {
     int choice;
     printf("\n%s's turn!\n%s\n", player->name, question.questionText);
@@ -129,6 +137,7 @@ void playTurn(Player *player, Question question) {
     printf("Current score: %d\n", player->score);
 }
 
+// Save the scores so they can be checked after the game ends.
 void saveScoresToFile(Player *players, int count) {
     FILE *file = fopen("leaderboard.txt", "w");
     if (file == NULL) {
